@@ -1,8 +1,9 @@
 import { useState, useContext } from 'react';
 import Header from './components/Header';
+import CourseFilters from './components/CourseFilters';
 import CourseList from './components/CourseList';
 import { FavoritesContext } from './context/FavoritesContext';
-import { courses } from './data';
+import { categories, courses } from './data';
 
 export default function App() {
   const [search, setSearch] = useState('');
@@ -13,7 +14,7 @@ export default function App() {
   const visibleCourses = courses.filter((course) => {
     const matchesSearch = course.title
       .toLowerCase()
-      .includes(search.toLowerCase());
+      .includes(search.trim().toLowerCase());
     const matchesCategory = category === 'Kõik' || course.category === category;
     const matchesFavorites = !showFavorites || favorites.includes(course.id);
     return matchesSearch && matchesCategory && matchesFavorites;
@@ -31,31 +32,15 @@ export default function App() {
             lemmikutesse.
           </p>
         </section>
-        <section className="controls">
-          <input
-            type="search"
-            placeholder="Otsi kursuse nime järgi..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          <select
-            value={category}
-            onChange={(event) => setCategory(event.target.value)}
-          >
-            <option>Kõik</option>
-            <option>Programmeerimine</option>
-            <option>Andmeanalüüs</option>
-            <option>Veebiarendus</option>
-          </select>
-          <button
-            className={
-              showFavorites ? 'filter-button selected' : 'filter-button'
-            }
-            onClick={() => setShowFavorites(!showFavorites)}
-          >
-            {showFavorites ? 'Kõik kursused' : 'Ainult lemmikud'}
-          </button>
-        </section>
+        <CourseFilters
+          search={search}
+          onSearchChange={setSearch}
+          category={category}
+          onCategoryChange={setCategory}
+          categories={categories}
+          showFavorites={showFavorites}
+          onShowFavoritesChange={setShowFavorites}
+        />
         <CourseList courses={visibleCourses} />
       </main>
       <footer className="footer">

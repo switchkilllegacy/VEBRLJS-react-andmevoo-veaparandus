@@ -15,6 +15,7 @@ export default function CourseCard({ title, category, duration, level, id }) {
       <p className="duration">{duration}</p>
       <button
         className={isFavorite ? 'favorite active' : 'favorite'}
+        aria-pressed={isFavorite}
         onClick={() => toggleFavorite(id)}
       >
         {isFavorite ? '★ Lemmik' : '☆ Lisa lemmikuks'}

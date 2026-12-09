@@ -1,9 +1,6 @@
 import { createContext, useState } from 'react';
 
-export const FavoritesContext = createContext({
-  favorites: [],
-  toggleFavorite: () => {},
-});
+export const FavoritesContext = createContext(null);
 
 export function FavoritesProvider({ children }) {
   const [favorites, setFavorites] = useState([]);

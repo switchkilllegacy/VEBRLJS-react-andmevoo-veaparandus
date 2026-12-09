@@ -61,11 +61,22 @@ h1 {
 .controls {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: 10px;
   margin-bottom: 22px;
 }
-.controls input {
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.field-search {
   flex: 1 1 260px;
+}
+.field-label {
+  color: #55758d;
+  font-size: 12px;
+  font-weight: bold;
 }
 .controls input,
 .controls select {

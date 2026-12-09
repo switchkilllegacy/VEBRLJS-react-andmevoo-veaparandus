@@ -35,3 +35,8 @@ export const courses = [
     level: 'Kesktase',
   },
 ];
+
+export const categories = [
+  'Kõik',
+  ...new Set(courses.map((course) => course.category)),
+];
