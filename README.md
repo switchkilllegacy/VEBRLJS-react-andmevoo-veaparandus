@@ -16,18 +16,22 @@ Ava terminalis kuvatud kohalik aadress.
 ## Projekti struktuur
 
 ```
-src
-├── components
-│   ├── CourseCard.jsx
-│   ├── CourseFilters.jsx
-│   ├── CourseList.jsx
-│   └── Header.jsx
-├── context
-│   └── FavoritesContext.jsx
-├── App.jsx
-├── data.js
-├── main.jsx
-└── style.css
+.
+├── index.html
+├── package.json
+├── vite.config.js
+└── src
+    ├── components
+    │   ├── CourseCard.jsx
+    │   ├── CourseFilters.jsx
+    │   ├── CourseList.jsx
+    │   └── Header.jsx
+    ├── context
+    │   └── FavoritesContext.jsx
+    ├── App.jsx
+    ├── data.js
+    ├── main.jsx
+    └── style.css
 ```
 
 ## Komponentide hierarhia
@@ -104,4 +108,28 @@ Kuvatav nimekiri `visibleCourses` ei ole olek. See arvutatakse igal renderdamise
 
 **Probleem:** Kui nupp "Ainult lemmikud" oli sees, anti `CourseList`-ile `visibleCourses.filter(course => false)`. Arvutus `visibleCourses` ei kontrollinud lemmikuid üldse.
 
-**Miks see põhjustas vale tulemuse:**
+**Miks see põhjustas vale tulemuse:** Funktsioon `course => false` tagastab iga kursuse puhul `false`, seega eemaldati kõik kursused. Lemmikute vaade oli alati tühi, ükskõik mitu lemmikut oli märgitud.
+
+**Parandus:** `App` loeb nüüd lemmikuid Contextist (`useContext(FavoritesContext)`) ja `visibleCourses` filtrile on lisatud kolmas tingimus: `const matchesFavorites = !showFavorites || favorites.includes(course.id);`. See sai võimalikuks alles pärast vea 3 parandamist, sest `App` pidi Provideri sees olema. Seetõttu mõjutasid need kaks viga teineteist.
+
+## Muudatused rakenduse struktuuris
+
+1. **Sisestusväljad on eraldi komponendis `CourseFilters`.** `App` tegi korraga liiga palju: hoidis olekut, filtreeris ja joonistas väljad. Olek jäi `App`-i, sest seda vajab ka nimekirja arvutus, ja `CourseFilters` saab väärtused ning muutmise funktsioonid propsidena.
+2. **Kategooriad tulevad andmetest.** Varem olid `<option>` read `App.jsx` sees käsitsi kirjutatud, nüüd tuletatakse need failis `data.js` kursustest (`new Set`). Uus kategooria ilmub rippmenüüsse ilma, et `App.jsx` muutuks.
+3. **Vormiväljadel on sildid.** Otsingul ja kategoorial on `<label>`, et väljad oleksid selged ka ekraanilugejale. Nupul "Ainult lemmikud" ja lemmiku nupul on `aria-pressed`.
+4. **Konteksti vaikeväärtus on `null`.** Provideri puudumine annab kohe vea (vt viga 3).
+5. **Otsing eemaldab tühikud** (`trim()`), et tühik lõpus ei peidaks tulemusi.
+6. **Lisatud on `vite.config.js`**, et `@vitejs/plugin-react` oleks päriselt kasutusel.
+
+## Testimine
+
+| Kasutusjuht                                                   | Tulemus                                             |
+| ------------------------------------------------------------- | --------------------------------------------------- |
+| Otsin nime osa järgi (`rea`)                                  | jääb "Reacti alused"                                |
+| Valin kategooria `Andmeanalüüs` ja kirjutan otsingusse `visu` | jääb ainult "Andmete visualiseerimine"              |
+| Otsin olematut nime (`xyz`)                                   | kuvatakse teade "Ühtegi sobivat kursust ei leitud." |
+| Lisan kaks kursust lemmikuks                                  | päise arv on 2 ja nupud näitavad "Lemmik"           |
+| Eemaldan ühe lemmiku                                          | päise arv on 1                                      |
+| Vajutan "Ainult lemmikud"                                     | nimekirjas on ainult alles jäänud lemmik            |
+| Võrdlen päise arvu nimekirjaga                                | arvud klapivad                                      |
+| Kontrollin, et kaardil on pealkiri ja kestus                  | kõigil viiel kaardil on mõlemad olemas              |
