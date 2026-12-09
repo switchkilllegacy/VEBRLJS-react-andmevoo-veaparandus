@@ -1,41 +1,66 @@
-import { useState } from "react";
-import Header from "./components/Header";
-import CourseList from "./components/CourseList";
-import { FavoritesProvider } from "./context/FavoritesContext";
-import { courses } from "./data";
+import { useState, useContext } from 'react';
+import Header from './components/Header';
+import CourseList from './components/CourseList';
+import { FavoritesContext } from './context/FavoritesContext';
+import { courses } from './data';
 
 export default function App() {
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("Kõik");
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('Kõik');
   const [showFavorites, setShowFavorites] = useState(false);
+  const { favorites } = useContext(FavoritesContext);
 
-  const visibleCourses = courses.filter(course => {
-    const matchesSearch = course.title.toLowerCase().includes(search.toLowerCase());
-    const matchesCategory = category === "Kõik" || course.category === category;
-    return matchesSearch && matchesCategory;
+  const visibleCourses = courses.filter((course) => {
+    const matchesSearch = course.title
+      .toLowerCase()
+      .includes(search.toLowerCase());
+    const matchesCategory = category === 'Kõik' || course.category === category;
+    const matchesFavorites = !showFavorites || favorites.includes(course.id);
+    return matchesSearch && matchesCategory && matchesFavorites;
   });
 
-  return <div className="app">
-    <FavoritesProvider><Header /></FavoritesProvider>
-    <main className="main">
-      <section className="intro">
-        <p className="eyebrow">ÕPIKESKUSE KOOLITUSED</p>
-        <h1>Leia endale sobiv koolitus</h1>
-        <p>Otsi kursusi, filtreeri kategooria järgi ja lisa huvipakkuvad lemmikutesse.</p>
-      </section>
-      <section className="controls">
-        <input type="search" placeholder="Otsi kursuse nime järgi..." value={search}
-          onChange={event => setCategory(event.target.value)} />
-        <select value={category} onChange={event => setCategory(event.target.value)}>
-          <option>Kõik</option><option>Programmeerimine</option><option>Andmeanalüüs</option><option>Veebiarendus</option>
-        </select>
-        <button className={showFavorites ? "filter-button selected" : "filter-button"}
-          onClick={() => setShowFavorites(!showFavorites)}>
-          {showFavorites ? "Kõik kursused" : "Ainult lemmikud"}
-        </button>
-      </section>
-      <CourseList courses={showFavorites ? visibleCourses.filter(course => false) : visibleCourses} />
-    </main>
-    <footer className="footer">ÕPIKESKUS · Koolituste kataloogi õppematerjal</footer>
-  </div>;
+  return (
+    <div className="app">
+      <Header />
+      <main className="main">
+        <section className="intro">
+          <p className="eyebrow">ÕPIKESKUSE KOOLITUSED</p>
+          <h1>Leia endale sobiv koolitus</h1>
+          <p>
+            Otsi kursusi, filtreeri kategooria järgi ja lisa huvipakkuvad
+            lemmikutesse.
+          </p>
+        </section>
+        <section className="controls">
+          <input
+            type="search"
+            placeholder="Otsi kursuse nime järgi..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+          <select
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+          >
+            <option>Kõik</option>
+            <option>Programmeerimine</option>
+            <option>Andmeanalüüs</option>
+            <option>Veebiarendus</option>
+          </select>
+          <button
+            className={
+              showFavorites ? 'filter-button selected' : 'filter-button'
+            }
+            onClick={() => setShowFavorites(!showFavorites)}
+          >
+            {showFavorites ? 'Kõik kursused' : 'Ainult lemmikud'}
+          </button>
+        </section>
+        <CourseList courses={visibleCourses} />
+      </main>
+      <footer className="footer">
+        ÕPIKESKUS · Koolituste kataloogi õppematerjal
+      </footer>
+    </div>
+  );
 }
